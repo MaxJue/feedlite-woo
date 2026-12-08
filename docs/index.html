@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FeedLite — Clean Google Merchant XML &amp; Meta Catalog CSV Feed for WooCommerce</title>
+  <meta name="description" content="Replace bloated official WooCommerce ad plugins. Generate clean Google Shopping XML and Meta Catalog CSV feeds with zero OAuth hijacking and zero conversion-pixel conflicts." />
+  <style>
+    :root { --bg:#080e1c; --surface:#111a2e; --surface-2:#172440; --border:#243558; --text:#e6edf9; --muted:#94a3b8; --accent:#10b981; --accent-2:#38bdf8; --red:#f43f5e; --amber:#f59e0b; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif; line-height:1.6; }
+    .wrap { max-width:1060px; margin:0 auto; padding:0 20px; }
+    header { border-bottom:1px solid var(--border); background:rgba(8,14,28,.92); position:sticky; top:0; z-index:20; backdrop-filter:blur(8px); }
+    .nav { display:flex; justify-content:space-between; align-items:center; height:60px; gap:12px; }
+    .logo { font-weight:800; font-size:18px; color:var(--text); text-decoration:none; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:18px; flex-wrap:wrap; }
+    .nav-links a { color:var(--muted); text-decoration:none; font-size:14px; font-weight:500; }
+    .nav-links a:hover { color:var(--text); }
+    .hero { padding:52px 0 32px; text-align:center; }
+    .eyebrow { display:inline-block; padding:4px 12px; border-radius:999px; background:rgba(16,185,129,.12); border:1px solid rgba(16,185,129,.35); color:var(--accent); font-size:12.5px; font-weight:700; margin-bottom:14px; }
+    h1 { margin:0 auto 14px; max-width:820px; font-size:clamp(28px,4vw,44px); line-height:1.15; }
+    .lead { max-width:700px; margin:0 auto 24px; color:var(--muted); font-size:16px; }
+    .cta-row { display:flex; justify-content:center; gap:10px; flex-wrap:wrap; }
+    .btn { display:inline-flex; align-items:center; justify-content:center; padding:10px 16px; border-radius:9px; font-weight:700; font-size:13.5px; text-decoration:none; border:1px solid var(--border); color:var(--text); background:var(--surface-2); cursor:pointer; }
+    .btn.primary { background:linear-gradient(135deg,#059669,#0284c7); border-color:transparent; color:#fff; }
+    .panel { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:20px; margin:24px 0 40px; }
+    .controls { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px; }
+    .inputs-row { display:grid; grid-template-columns:1fr 1fr 1fr auto; gap:8px; margin-bottom:12px; }
+    input[type="text"], textarea { width:100%; background:#070c18; color:var(--text); border:1px solid var(--border); border-radius:8px; padding:9px 11px; font-size:13px; font-family:inherit; }
+    textarea { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12px; }
+    .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin:12px 0; }
+    .stat { background:var(--surface-2); border:1px solid var(--border); border-radius:10px; padding:10px 12px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:20px; font-weight:800; margin-top:2px; }
+    pre.preview { margin:10px 0 0; background:#070c18; border:1px solid var(--border); border-radius:9px; padding:12px; max-height:240px; overflow:auto; font-size:12px; font-family:ui-monospace,Menlo,monospace; color:#dbeafe; }
+    .issues { margin-top:10px; display:flex; flex-direction:column; gap:6px; }
+    .issue { font-size:12.5px; padding:7px 10px; border-radius:7px; border:1px solid var(--border); background:#091022; }
+    .issue.error { border-color:rgba(244,63,94,.45); color:#fda4af; }
+    .issue.warning { border-color:rgba(245,158,11,.45); color:#fcd34d; }
+    .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; margin:24px 0 48px; }
+    .card { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:22px; }
+    .card.featured { border-color:var(--accent); }
+    .price { font-size:32px; font-weight:800; margin:8px 0 12px; }
+    .price span { font-size:14px; font-weight:500; color:var(--muted); }
+    ul.feat { list-style:none; padding:0; margin:0 0 16px; display:flex; flex-direction:column; gap:7px; font-size:14px; color:#cbd5e1; }
+    ul.feat li::before { content:"✓ "; color:var(--accent); font-weight:800; }
+    footer { border-top:1px solid var(--border); padding:26px 0; color:var(--muted); font-size:13px; }
+    .foot { display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; }
+    .foot a { color:var(--muted); text-decoration:none; margin-left:14px; }
+    @media (max-width: 820px) { .grid, .stats, .inputs-row { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap nav">
+      <a class="logo" href="./">Feed<span>Lite</span></a>
+      <nav class="nav-links">
+        <a href="#validator">Live Converter &amp; Auditor</a>
+        <a href="#pricing">Pricing</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="https://github.com/MaxJue/feedlite-woo" target="_blank" rel="noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <span class="eyebrow">WordPress / WooCommerce Plugin · Zero Ad-Account OAuth · Zero Pixel Conflicts</span>
+      <h1>Clean Google Shopping XML &amp; Meta Catalog CSV feeds without breaking your store.</h1>
+      <p class="lead">
+        Official WooCommerce ad plugins demand full write access to your Google Ads account and break conversion pixels. <strong>FeedLite</strong> reads your catalog cleanly and outputs static cached XML &amp; CSV URLs — free up to 100 SKUs, <strong>$79/yr</strong> unlimited.
+      </p>
+      <div class="cta-row">
+        <a class="btn primary" href="https://github.com/MaxJue/feedlite-woo/releases/latest" target="_blank" rel="noreferrer">Download WordPress Plugin (.zip)</a>
+        <a class="btn" href="#validator">Test Your WooCommerce CSV Locally</a>
+        <a class="btn" href="#pricing">View Pricing</a>
+      </div>
+    </section>
+
+    <section id="validator" class="panel">
+      <div class="controls">
+        <div>
+          <h2 style="margin:0; font-size:20px;">100% Browser-Local WooCommerce CSV → Google XML &amp; Meta CSV Auditor</h2>
+          <p style="margin:4px 0 0; color:var(--muted); font-size:13px;">Drop a WooCommerce Product Export CSV or load the sample catalog to validate GTIN/Price/Image compliance and download both feeds instantly.</p>
+        </div>
+        <div class="cta-row">
+          <button id="loadSampleBtn" class="btn" type="button">Load Sample WooCommerce CSV</button>
+          <label class="btn" style="cursor:pointer;">Upload CSV<input id="csvFile" type="file" accept=".csv,.txt" hidden /></label>
+          <button id="generateBtn" class="btn primary" type="button">Validate &amp; Build Feeds</button>
+        </div>
+      </div>
+
+      <div class="inputs-row">
+        <input id="storeNameInput" type="text" value="Acme Gear Store" placeholder="Store Name" />
+        <input id="storeUrlInput" type="text" value="https://acmegear.example" placeholder="Store URL" />
+        <input id="currencyInput" type="text" value="USD" placeholder="Currency (USD/EUR/GBP)" />
+        <label style="display:flex; align-items:center; gap:6px; font-size:13px; color:var(--muted);"><input id="excludeOos" type="checkbox" /> Hide Out-of-Stock</label>
+      </div>
+
+      <textarea id="csvInput" rows="7" aria-label="WooCommerce CSV"></textarea>
+
+      <div class="stats">
+        <div class="stat"><div class="k">Total SKUs</div><div id="stTotal" class="v">0</div></div>
+        <div class="stat"><div class="k">Merchant Ready</div><div id="stReady" class="v" style="color:var(--accent);">0</div></div>
+        <div class="stat"><div class="k">Errors (Must Fix)</div><div id="stErrors" class="v" style="color:var(--red);">0</div></div>
+        <div class="stat"><div class="k">Warnings (GTIN/Brand)</div><div id="stWarns" class="v" style="color:var(--amber);">0</div></div>
+      </div>
+
+      <div class="controls" style="margin-top:12px;">
+        <div class="cta-row">
+          <button id="dlXmlBtn" class="btn primary" type="button">Download Google Shopping XML</button>
+          <button id="dlCsvBtn" class="btn" type="button">Download Meta Catalog CSV</button>
+        </div>
+        <span id="statusLine" style="font-size:12.5px; color:var(--muted);">Ready.</span>
+      </div>
+
+      <div id="issuesList" class="issues"></div>
+      <pre id="xmlPreview" class="preview"></pre>
+    </section>
+
+    <section id="pricing">
+      <h2 style="text-align:center; font-size:28px; margin-bottom:8px;">Simple Annual Pricing (No Ad Spend Tax)</h2>
+      <div class="grid">
+        <article class="card">
+          <h3>Starter Free</h3>
+          <div class="price">$0 <span>/ forever</span></div>
+          <ul class="feat">
+            <li>Up to <strong>100 SKUs / variations</strong></li>
+            <li>Google Merchant RSS 2.0 XML</li>
+            <li>Meta Commerce Manager CSV</li>
+            <li>Zero OAuth &amp; zero frontend JS</li>
+          </ul>
+          <a class="btn" style="width:100%;" href="https://github.com/MaxJue/feedlite-woo/releases/latest" target="_blank" rel="noreferrer">Download Free Plugin</a>
+        </article>
+
+        <article class="card featured">
+          <h3>FeedLite Pro</h3>
+          <div class="price">$79 <span>/ year</span></div>
+          <ul class="feat">
+            <li><strong>Unlimited SKUs &amp; variations</strong></li>
+            <li>Hourly WP-Cron feed regeneration</li>
+            <li>Custom GTIN/EAN/MPN &amp; brand rules</li>
+            <li>Creem license key (14-day refund)</li>
+          </ul>
+          <a class="btn primary" style="width:100%;" href="https://github.com/MaxJue/feedlite-woo/issues" target="_blank" rel="noreferrer">Pro Early Access (Creem Activation Pending)</a>
+        </article>
+
+        <article class="card">
+          <h3>Agency (10 Sites)</h3>
+          <div class="price">$199 <span>/ year</span></div>
+          <ul class="feat">
+            <li>Everything in Pro for <strong>10 stores</strong></li>
+            <li>Priority WooCommerce compatibility updates</li>
+            <li>Clean Merchant-of-Record invoice via Creem</li>
+          </ul>
+          <a class="btn" style="width:100%;" href="https://github.com/MaxJue/feedlite-woo/issues" target="_blank" rel="noreferrer">Request Agency Key</a>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap foot">
+      <div>© 2026 FeedLite · Clean Read-Only WooCommerce Feed Engine</div>
+      <div>
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="https://github.com/MaxJue/feedlite-woo" target="_blank" rel="noreferrer">GitHub</a>
+        <a href="https://github.com/MaxJue/feedlite-woo/issues" target="_blank" rel="noreferrer">Support</a>
+      </div>
+    </div>
+  </footer>
+
+<script>
+/**
+ * FeedLite Core — WooCommerce Product CSV Parser, Feed Health Auditor,
+ * Google Merchant Center RSS 2.0 XML Generator & Meta Commerce Manager CSV Generator.
+ * 100% pure ESM, zero external runtime dependencies.
+ */
+
+function parseCsv(text) {
+  const rows = [];
+  let row = [];
+  let field = '';
+  let inQuotes = false;
+  const src = String(text || '').replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+
+  for (let i = 0; i < src.length; i += 1) {
+    const ch = src[i];
+    if (inQuotes) {
+      if (ch === '"') {
+        if (src[i + 1] === '"') {
+          field += '"';
+          i += 1;
+        } else {
+          inQuotes = false;
+        }
+      } else {
+        field += ch;
+      }
+    } else if (ch === '"') {
+      inQuotes = true;
+    } else if (ch === ',') {
+      row.push(field);
+      field = '';
+    } else if (ch === '\n') {
+      row.push(field);
+      rows.push(row);
+      row = [];
+      field = '';
+    } else {
+      field += ch;
+    }
+  }
+  if (field.length > 0 || row.length > 0) {
+    row.push(field);
+    rows.push(row);
+  }
+  return rows.filter((r) => r.some((c) => String(c || '').trim() !== ''));
+}
+
+function csvEscape(value) {
+  const s = String(value ?? '');
+  if (/[",\n\r]/.test(s)) return `"${s.replace(/"/g, '""')}"`;
+  return s;
+}
+
+function xmlEscape(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+}
+
+function stripHtml(str) {
+  return String(str ?? '')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function normalizePrice(rawPrice, currency = 'USD') {
+  const cleaned = String(rawPrice ?? '').replace(/[^0-9.]/g, '');
+  const num = Number.parseFloat(cleaned);
+  if (!Number.isFinite(num) || num <= 0) return '';
+  return `${num.toFixed(2)} ${String(currency || 'USD').toUpperCase()}`;
+}
+
+function normalizeAvailability(raw) {
+  const s = String(raw ?? '').trim().toLowerCase();
+  if (!s || s === '1' || s === 'true' || s === 'instock' || s === 'in stock' || s === 'in_stock') {
+    return 'in_stock';
+  }
+  if (s === '0' || s === 'false' || s === 'outofstock' || s === 'out of stock' || s === 'out_of_stock') {
+    return 'out_of_stock';
+  }
+  if (/backorder|preorder/.test(s)) return 'backorder';
+  return 'in_stock';
+}
+
+function findCol(headers, patterns) {
+  const norm = headers.map((h) => String(h || '').trim().toLowerCase());
+  for (const rx of patterns) {
+    for (let i = 0; i < norm.length; i += 1) {
+      if (rx.test(norm[i])) return i;
+    }
+  }
+  return -1;
+}
+
+/**
+ * Parse a WooCommerce Product Export CSV into normalized feed product items.
+ */
+function parseWooProductsCsv(csvText, options = {}) {
+  const currency = String(options.currency || 'USD').toUpperCase();
+  const siteUrl = String(options.siteUrl || 'https://example-store.com').replace(/\/+$/, '');
+  const defaultBrand = String(options.defaultBrand || 'StoreBrand');
+
+  const rows = parseCsv(csvText);
+  if (rows.length < 2) return [];
+  const headers = rows[0];
+
+  const colId = findCol(headers, [/^sku$/, /^id$/, /product.?id/]);
+  const colTitle = findCol(headers, [/^name$/, /^title$/, /product.?name/]);
+  const colDesc = findCol(headers, [/^description$/, /short.?description/]);
+  const colPrice = findCol(headers, [/regular.?price/, /^price$/]);
+  const colSale = findCol(headers, [/sale.?price/]);
+  const colStock = findCol(headers, [/in.?stock/, /availability/, /stock.?status/]);
+  const colImage = findCol(headers, [/^images?$/, /image.?link/, /image.?url/]);
+  const colLink = findCol(headers, [/^link$/, /^url$/, /permalink/]);
+  const colBrand = findCol(headers, [/^brand$/, /brands/, /manufacturer/]);
+  const colGtin = findCol(headers, [/^gtin$/, /ean/, /upc/, /barcode/, /isbn/]);
+  const colMpn = findCol(headers, [/^mpn$/, /^sku$/]);
+  const colCategory = findCol(headers, [/google.?product.?category/, /^categories?$/, /category/]);
+  const colParent = findCol(headers, [/^parent$/, /item.?group.?id/]);
+  const colCondition = findCol(headers, [/^condition$/]);
+
+  const products = [];
+  for (let r = 1; r < rows.length; r += 1) {
+    const row = rows[r];
+    const get = (idx) => (idx >= 0 && idx < row.length ? String(row[idx] ?? '').trim() : '');
+
+    const title = stripHtml(get(colTitle));
+    const id = get(colId) || `SKU-${r}`;
+    if (!title && !id) continue;
+
+    const rawImages = get(colImage);
+    const firstImage = rawImages.split(',').map((s) => s.trim()).find((s) => /^https?:\/\//i.test(s)) || '';
+    const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || id.toLowerCase();
+    const link = get(colLink) || `${siteUrl}/product/${slug}/`;
+    const price = normalizePrice(get(colPrice), currency);
+    const salePrice = normalizePrice(get(colSale), currency);
+
+    products.push({
+      id,
+      title,
+      description: stripHtml(get(colDesc)) || title,
+      link,
+      imageLink: firstImage,
+      availability: normalizeAvailability(get(colStock)),
+      price,
+      salePrice,
+      brand: get(colBrand) || defaultBrand,
+      gtin: get(colGtin),
+      mpn: get(colMpn) || id,
+      condition: (get(colCondition) || 'new').toLowerCase(),
+      category: get(colCategory),
+      itemGroupId: get(colParent)
+    });
+  }
+  return products;
+}
+
+/**
+ * Audit feed readiness for Google Merchant Center & Meta Catalog compliance.
+ */
+function auditProducts(products = []) {
+  const issues = [];
+  let readyCount = 0;
+
+  for (const p of products) {
+    const pIssues = [];
+    if (!p.title) pIssues.push({ severity: 'error', field: 'title', message: 'Missing product title' });
+    else if (p.title.length > 150) pIssues.push({ severity: 'warning', field: 'title', message: `Title exceeds 150 chars (${p.title.length})` });
+
+    if (!p.price) pIssues.push({ severity: 'error', field: 'price', message: 'Missing or invalid regular price' });
+    if (!p.imageLink || !/^https?:\/\//i.test(p.imageLink)) pIssues.push({ severity: 'error', field: 'image_link', message: 'Missing valid HTTPS image URL' });
+    if (!p.link || !/^https?:\/\//i.test(p.link)) pIssues.push({ severity: 'error', field: 'link', message: 'Missing valid product URL' });
+    if (!p.gtin && !p.mpn) pIssues.push({ severity: 'warning', field: 'gtin', message: 'Missing GTIN/EAN/UPC and MPN' });
+    if (!p.brand) pIssues.push({ severity: 'warning', field: 'brand', message: 'Missing brand attribute' });
+
+    const hasError = pIssues.some((x) => x.severity === 'error');
+    if (!hasError) readyCount += 1;
+    for (const iss of pIssues) {
+      issues.push({ id: p.id, title: p.title, ...iss });
+    }
+  }
+
+  return {
+    total: products.length,
+    readyCount,
+    errorCount: issues.filter((i) => i.severity === 'error').length,
+    warningCount: issues.filter((i) => i.severity === 'warning').length,
+    issues
+  };
+}
+
+/**
+ * Generate Google Merchant Center RSS 2.0 XML + Meta Commerce Manager CSV with Free 100-SKU cap vs Pro Unlimited.
+ */
+function buildFeeds(products = [], options = {}) {
+  const isPro = Boolean(options.isPro);
+  const maxFreeSkus = options.maxFreeSkus ?? 100;
+  const storeName = String(options.storeName || 'WooCommerce Store');
+  const storeUrl = String(options.storeUrl || 'https://example-store.com');
+  const excludeOutOfStock = Boolean(options.excludeOutOfStock);
+
+  const filtered = excludeOutOfStock
+    ? products.filter((p) => p.availability !== 'out_of_stock')
+    : products;
+
+  const included = isPro ? filtered : filtered.slice(0, maxFreeSkus);
+  const truncatedCount = Math.max(0, filtered.length - included.length);
+  const audit = auditProducts(included);
+
+  // 1. Google Shopping RSS 2.0 XML
+  const itemBlocks = included.map((p) => {
+    const lines = [
+      '    <item>',
+      `      <g:id>${xmlEscape(p.id)}</g:id>`,
+      `      <g:title>${xmlEscape(p.title.slice(0, 150))}</g:title>`,
+      `      <g:description>${xmlEscape(p.description.slice(0, 5000))}</g:description>`,
+      `      <g:link>${xmlEscape(p.link)}</g:link>`,
+      `      <g:image_link>${xmlEscape(p.imageLink)}</g:image_link>`,
+      `      <g:availability>${xmlEscape(p.availability)}</g:availability>`,
+      `      <g:price>${xmlEscape(p.price)}</g:price>`
+    ];
+    if (p.salePrice) lines.push(`      <g:sale_price>${xmlEscape(p.salePrice)}</g:sale_price>`);
+    lines.push(`      <g:condition>${xmlEscape(p.condition || 'new')}</g:condition>`);
+    if (p.brand) lines.push(`      <g:brand>${xmlEscape(p.brand)}</g:brand>`);
+    if (p.gtin) lines.push(`      <g:gtin>${xmlEscape(p.gtin)}</g:gtin>`);
+    if (p.mpn) lines.push(`      <g:mpn>${xmlEscape(p.mpn)}</g:mpn>`);
+    if (!p.gtin && !p.brand) lines.push('      <g:identifier_exists>false</g:identifier_exists>');
+    if (p.category) lines.push(`      <g:google_product_category>${xmlEscape(p.category)}</g:google_product_category>`);
+    if (p.itemGroupId) lines.push(`      <g:item_group_id>${xmlEscape(p.itemGroupId)}</g:item_group_id>`);
+    lines.push('    </item>');
+    return lines.join('\n');
+  });
+
+  const googleXml = [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<rss version="2.0" xmlns:g="http://base.google.com/ns/1.0">',
+    '  <channel>',
+    `    <title>${xmlEscape(storeName)} — Google Shopping Feed (FeedLite)</title>`,
+    `    <link>${xmlEscape(storeUrl)}</link>`,
+    `    <description>Clean read-only WooCommerce product feed generated by FeedLite (0 ad-account conflicts).</description>`,
+    ...itemBlocks,
+    '  </channel>',
+    '</rss>'
+  ].join('\n');
+
+  // 2. Meta Commerce Manager CSV
+  const metaHeader = [
+    'id', 'title', 'description', 'availability', 'condition',
+    'price', 'sale_price', 'link', 'image_link', 'brand',
+    'google_product_category', 'item_group_id'
+  ];
+  const metaRows = [
+    metaHeader.join(','),
+    ...included.map((p) => {
+      const metaAvail = p.availability === 'in_stock' ? 'in stock' : p.availability === 'out_of_stock' ? 'out of stock' : 'available for order';
+      return [
+        p.id,
+        p.title.slice(0, 200),
+        p.description.slice(0, 5000),
+        metaAvail,
+        p.condition || 'new',
+        p.price,
+        p.salePrice || '',
+        p.link,
+        p.imageLink,
+        p.brand,
+        p.category,
+        p.itemGroupId
+      ].map(csvEscape).join(',');
+    })
+  ];
+  const metaCsv = metaRows.join('\n');
+
+  return {
+    plan: isPro ? 'pro' : 'free',
+    maxFreeSkus,
+    totalInput: products.length,
+    includedCount: included.length,
+    truncatedCount,
+    audit,
+    googleXml,
+    metaCsv
+  };
+}
+
+/**
+ * FeedLite Creem License Validator
+ */
+const FEEDLITE_CREEM_CONFIG = {
+  validateEndpoint: 'https://api.creem.io/v1/licenses/validate',
+  proAnnualUrl: 'https://maxjue.github.io/feedlite-woo/#pricing',
+  agencyAnnualUrl: 'https://maxjue.github.io/feedlite-woo/#pricing'
+};
+
+async function validateCreemLicense(licenseKey, instanceName = 'feedlite-woo', options = {}) {
+  const key = String(licenseKey || '').trim();
+  if (!key) {
+    return { valid: false, status: 'missing_key', plan: 'free', error: 'Please enter a valid Creem license key.' };
+  }
+  const fetchImpl = options.fetchImpl || globalThis.fetch;
+  const endpoint = options.endpoint || FEEDLITE_CREEM_CONFIG.validateEndpoint;
+
+  try {
+    const res = await fetchImpl(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ key, instance_name: instanceName })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok && String(data.status || '').toLowerCase() === 'active') {
+      return {
+        valid: true,
+        status: 'active',
+        plan: data.plan || 'pro',
+        instanceId: data.instance?.id || null
+      };
+    }
+    return {
+      valid: false,
+      status: data.status || `http_${res.status}`,
+      plan: 'free',
+      error: data.message || 'License key is invalid or inactive.'
+    };
+  } catch (err) {
+    return {
+      valid: false,
+      status: 'network_error',
+      plan: 'free',
+      error: `Unable to reach license server: ${err?.message || 'network error'}`
+    };
+  }
+}
+
+
+(function () {
+  const SAMPLE_CSV = [
+    'SKU,Name,Description,Regular price,Sale price,In stock?,Images,Brand,GTIN,Categories,Parent',
+    'MUG-BLK-12,"Insulated Ceramic Travel Mug, 12oz",Double-wall vacuum coffee mug with leakproof lid.,28.00,24.00,1,https://acmegear.example/img/mug-blk.jpg,AcmeGear,0123456789012,Home & Garden > Kitchen & Dining,MUG-SERIES',
+    'MUG-WHT-12,"Insulated Ceramic Travel Mug, White 12oz",Double-wall vacuum coffee mug in matte white.,28.00,,1,https://acmegear.example/img/mug-wht.jpg,AcmeGear,0123456789029,Home & Garden > Kitchen & Dining,MUG-SERIES',
+    'PACK-24L,Waterproof Commuter Backpack 24L,Fits 16-inch laptops with YKK AquaGuard zippers.,129.00,109.00,1,https://acmegear.example/img/pack-24l.jpg,AcmeGear,0123456789036,Luggage & Bags > Backpacks,',
+    'CABLE-USB4,Braided USB4 240W Cable 2m,40Gbps data transfer and 8K display support.,19.99,,0,https://acmegear.example/img/cable.jpg,AcmeGear,,Electronics > Cables,',
+    'BROKEN-SKU,Missing Image & Price Demo Item,Shows FeedLite compliance audit catching Merchant Center errors.,,,1,,AcmeGear,,Electronics,'
+  ].join('\n');
+
+  let lastResult = null;
+  const csvInput = document.getElementById('csvInput');
+  const storeNameInput = document.getElementById('storeNameInput');
+  const storeUrlInput = document.getElementById('storeUrlInput');
+  const currencyInput = document.getElementById('currencyInput');
+  const excludeOos = document.getElementById('excludeOos');
+  const issuesList = document.getElementById('issuesList');
+  const xmlPreview = document.getElementById('xmlPreview');
+  const statusLine = document.getElementById('statusLine');
+
+  function downloadFile(name, content, mime) {
+    const blob = new Blob([content], { type: mime });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 500);
+  }
+
+  function runBuild() {
+    const products = parseWooProductsCsv(csvInput.value, {
+      currency: currencyInput.value || 'USD',
+      siteUrl: storeUrlInput.value || 'https://acmegear.example',
+      defaultBrand: storeNameInput.value || 'StoreBrand'
+    });
+    lastResult = buildFeeds(products, {
+      isPro: false,
+      maxFreeSkus: 100,
+      storeName: storeNameInput.value || 'WooCommerce Store',
+      storeUrl: storeUrlInput.value || 'https://acmegear.example',
+      excludeOutOfStock: excludeOos.checked
+    });
+
+    document.getElementById('stTotal').textContent = String(lastResult.includedCount);
+    document.getElementById('stReady').textContent = String(lastResult.audit.readyCount);
+    document.getElementById('stErrors').textContent = String(lastResult.audit.errorCount);
+    document.getElementById('stWarns').textContent = String(lastResult.audit.warningCount);
+    statusLine.textContent = 'Generated ' + lastResult.includedCount + ' feed items (' + lastResult.audit.readyCount + ' Merchant-Center ready).';
+
+    issuesList.innerHTML = '';
+    for (const iss of lastResult.audit.issues.slice(0, 12)) {
+      const div = document.createElement('div');
+      div.className = 'issue ' + iss.severity;
+      div.textContent = '[' + iss.severity.toUpperCase() + '] ' + iss.id + ' (' + iss.field + '): ' + iss.message;
+      issuesList.appendChild(div);
+    }
+    xmlPreview.textContent = lastResult.googleXml;
+  }
+
+  document.getElementById('loadSampleBtn').addEventListener('click', () => {
+    csvInput.value = SAMPLE_CSV;
+    runBuild();
+  });
+  document.getElementById('generateBtn').addEventListener('click', runBuild);
+  document.getElementById('csvFile').addEventListener('change', async (e) => {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    csvInput.value = await f.text();
+    runBuild();
+  });
+  document.getElementById('dlXmlBtn').addEventListener('click', () => {
+    if (!lastResult) runBuild();
+    downloadFile('google-shopping.xml', lastResult.googleXml, 'application/xml;charset=utf-8');
+  });
+  document.getElementById('dlCsvBtn').addEventListener('click', () => {
+    if (!lastResult) runBuild();
+    downloadFile('meta-catalog.csv', lastResult.metaCsv, 'text/csv;charset=utf-8');
+  });
+
+  csvInput.value = SAMPLE_CSV;
+  runBuild();
+})();
+</script>
+</body>
+</html>

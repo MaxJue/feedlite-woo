@@ -1,0 +1,11 @@
+{
+  "name": "feedlite-woo",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "FeedLite — Clean Google Merchant XML & Meta Catalog CSV Product Feed for WooCommerce (Zero OAuth, Zero Pixel Conflicts)",
+  "scripts": {
+    "test": "node --test test/core.test.mjs",
+    "build": "node scripts/build.mjs"
+  }
+}
