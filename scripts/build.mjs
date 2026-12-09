@@ -197,8 +197,9 @@ const indexHtml = `<!DOCTYPE html>
       <div>© 2026 FeedLite · Clean Read-Only WooCommerce Feed Engine</div>
       <div>
         <a href="privacy.html">Privacy Policy</a>
+        <a href="mailto:pengzhangyuyan@gmail.com">Support (pengzhangyuyan@gmail.com)</a>
         <a href="https://github.com/MaxJue/feedlite-woo" target="_blank" rel="noreferrer">GitHub</a>
-        <a href="https://github.com/MaxJue/feedlite-woo/issues" target="_blank" rel="noreferrer">Support</a>
+        <a href="https://github.com/MaxJue/feedlite-woo/issues" target="_blank" rel="noreferrer">Issues</a>
       </div>
     </div>
   </footer>
@@ -313,7 +314,7 @@ const privacyHtml = `<!DOCTYPE html>
     <h2>2. Optional License Validation</h2>
     <p>When activating a Pro or Agency license key, FeedLite sends only your license key and site URL to Creem (<code>api.creem.io</code>) to verify subscription status.</p>
     <h2>3. Support</h2>
-    <p>Contact via <a href="https://github.com/MaxJue/feedlite-woo/issues" target="_blank" rel="noreferrer">GitHub Issues (MaxJue/feedlite-woo)</a>.</p>
+    <p>Email <a href="mailto:pengzhangyuyan@gmail.com">pengzhangyuyan@gmail.com</a> or open a ticket via <a href="https://github.com/MaxJue/feedlite-woo/issues" target="_blank" rel="noreferrer">GitHub Issues (MaxJue/feedlite-woo)</a>.</p>
   </main>
 </body>
 </html>`;
